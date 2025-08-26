@@ -1,0 +1,82 @@
+version: '3'
+
+dotenv: ['.env']
+
+tasks:
+  default:
+    desc: Show available tasks
+    cmds:
+      - task --list
+  test:
+    desc: Run all tests
+    cmds:
+      - go test ./... -v
+
+  dev:
+    desc: Run the server in development mode with hot reload using air
+    cmds:
+      - air
+
+  run:
+    desc: Run the server locally with default settings
+    cmds:
+      - go run ./src/cmd/server
+  run-stdio:
+    desc: Run the server with stdio transport
+    env:
+      TRANSPORT_TYPE: stdio
+    cmds:
+      - mkdir -p logs
+      - go run ./src/cmd/server
+
+  run-sse:
+    desc: Run the server with SSE transport
+    env:
+      TRANSPORT_TYPE: sse
+    cmds:
+      - go run ./src/cmd/server
+
+  run-streaming-http:
+    desc: Run the server with streaming HTTP transport
+    env:
+      TRANSPORT_TYPE: streaming
+    cmds:
+      - go run ./src/cmd/server
+
+  build:
+    desc: Build the server binary
+    cmds:
+      - mkdir -p bin
+      - go build -o bin/server ./src/cmd/server
+
+  build-stdio:
+    desc: Build and run server with stdio transport
+    deps: [build]
+    env:
+      TRANSPORT_TYPE: stdio
+    cmds:
+      - mkdir -p logs
+      - ./bin/server
+
+  build-sse:
+    desc: Build and run server with SSE transport
+    deps: [build]
+    env:
+      TRANSPORT_TYPE: sse
+    cmds:
+      - ./bin/server
+
+  build-streaming-http:
+    desc: Build and run server with streaming HTTP transport
+    deps: [build]
+    env:
+      TRANSPORT_TYPE: streaming
+    cmds:
+      - ./bin/server
+
+  clean:
+    desc: Clean build artifacts
+    cmds:
+      - rm -rf bin/
+      - rm -rf logs/
+
